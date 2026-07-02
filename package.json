@@ -1,13 +1,18 @@
 {
   "name": "nuxt-framework",
+  "version": "1.0.0",
   "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nuxt/nuxt.git"
   },
+  "overrides": {
+    "vite": "$vite"
+  },
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "release": "release-it",
     "build": "pnpm --filter './packages/**' build",
     "build:stub": "pnpm dev:prepare",
     "dev": "pnpm play",

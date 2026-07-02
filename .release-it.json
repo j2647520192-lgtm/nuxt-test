@@ -1,0 +1,20 @@
+{
+  "git": {
+    "commit": true,
+    "commitMessage": "chore(release): v${version} 生产环境版本留档",
+    "tag": true,
+    "tagName": "v${version}",
+    "tagAnnotation": "【归档】${version} 版本线上留档。发布时间: ${now}",
+    "push": true,
+    "requireBranch": "master"
+  },
+  "npm": {
+    "publish": false
+  },
+  "github": {
+    "release": false
+  },
+  "gitlab": {
+    "release": false
+  }
+}

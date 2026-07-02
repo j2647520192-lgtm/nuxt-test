@@ -1,42 +1,31 @@
-name: release
+name: Pure Auto Release
 
+# 修改雷达：只要 master 分支有代码推上来，就触发
 on:
   push:
-    tags:
-      - "v*"
-
-# Remove default permissions of GITHUB_TOKEN for security
-# https://docs.github.com/en/actions/tutorials/authenticate-with-github_token
-permissions: {}
+    branches:
+      - master
 
 jobs:
-  release:
-    concurrency:
-      group: release
-    permissions:
-      contents: write
-      id-token: write
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+  build:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 关键步骤：引入第三方机器人，自动帮你在云端算版本号并打上 Git Tag
+      - name: Bump version and push tag
+        id: tag_version
+        uses: mathieudutour/github-tag-action@v6.2
         with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      # 拿刚才机器人生成的 Tag，去网页端创建 Release
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          node-version: current
-          registry-url: "https://registry.npmjs.org/"
-          package-manager-cache: false
-
-      - name: 📦 Install dependencies
-        run: pnpm install
-
-      - name: Build (stub)
-        run: pnpm dev:prepare
-
-      - name: 🛠 Build and release project
-        run: node scripts/release.ts
+          tag_name: ${{ steps.tag_version.outputs.new_tag }}
+          name: Release ${{ steps.tag_version.outputs.new_tag }}
+          generate_release_notes: true
         env:
-          TAG: ${{ startsWith(github.ref_name, 'v3.') && '3x' || startsWith(github.ref_name, 'v4.') && 'latest,4x' || startsWith(github.ref_name, 'v5.') && '5x' || 'latest' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
