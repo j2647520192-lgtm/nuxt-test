@@ -17,7 +17,6 @@ export default defineNuxtConfig({
         path: '#build/auth.js',
       })
     },
-  //测试备注
     function (_options, nuxt) {
       // this preserves onPrehydrate so we can make assertions on the client
       nuxt.options.optimization.treeShake.composables.client ||= {}
